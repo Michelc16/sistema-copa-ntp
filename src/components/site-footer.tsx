@@ -17,6 +17,7 @@ export function SiteFooter() {
         </div>
         <div>
           <strong>Informações</strong>
+          <Link href="/formularios">Inscrições e pesquisas</Link>
           <span><MapPin size={15} /> Belo Horizonte - MG</span>
           <span><AtSign size={15} /> @naotempasse</span>
           <Link href="/admin/login"><ShieldCheck size={15} /> Acesso administrativo</Link>

@@ -124,3 +124,9 @@ A atualização é compatível com o banco existente e não requer executar o se
 Após a conclusão válida de todos os jogos dos grupos, a home troca as tabelas por uma abertura dedicada à fase atual, com confronto em destaque, equipes, horário, local e acesso à programação. A fase destacada avança automaticamente de quartas para semifinais e decisões; final e terceiro lugar aparecem juntos. Jogos ao vivo têm prioridade no destaque. Ao concluir as decisões, a página celebra a equipe campeã.
 
 As fases ocultas no admin não aparecem na programação da home. A classificação dos grupos continua disponível em `/classificacao`. O cartaz de agosto fica restrito à apresentação da fase de grupos. A nova apresentação usa os dados existentes e não exige alteração no banco. Prévia visual verificada com dados de teste em larguras de 1440, 390 e 320 pixels.
+
+### Inscrições e pesquisas
+
+Em **Painel do campeonato → Formulários**, crie um formulário em branco ou selecione o modelo do 5º Torneio NTP. Defina a abertura e o encerramento no horário de Brasília e marque **Publicar no site** para disponibilizá-lo em `/formularios`. O formulário aceita envios a partir da abertura e até o instante anterior ao encerramento.
+
+O painel lista as respostas por ordem de envio e permite exportá-las em CSV. Inscrições pendentes e aprovadas ocupam vaga. A desclassificação libera a vaga e mantém as respostas para conferência. Após o primeiro envio, as perguntas ficam bloqueadas para preservar o histórico. Em instalações existentes, execute `npm run db:setup` com `DATABASE_URL` configurada para criar as tabelas de formulários e respostas.

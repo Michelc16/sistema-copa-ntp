@@ -483,3 +483,29 @@ img { max-width: 100%; height: auto; }
 .live-bracket-final .match-card { border-color: #f59e0b66; background: radial-gradient(ellipse at top right, #f59e0b14, transparent 70%), linear-gradient(145deg, #112239, #0b1728); box-shadow: 0 12px 35px #0002, 0 0 30px #f59e0b08; }
 .live-bracket-final h3 { color: #ffc45d; }
 .live-bracket .match-topline { flex-wrap: wrap; gap: 8px; }
+
+.forms-page { width:min(820px,calc(100% - 32px)); margin:40px auto 64px; overflow-wrap:anywhere; }
+.forms-stack { display:grid; gap:20px; }
+.forms-stack > h1,.forms-stack > h2,.forms-stack > p { margin:0; }
+.forms-stack fieldset { min-width:0; margin:0; }
+.forms-stack legend { font-weight:750; padding:0 8px; max-width:100%; }
+.forms-stack label.form-field { color:var(--ink); font-size:.9rem; font-weight:650; }
+.forms-actions,.form-facts { display:flex; align-items:center; gap:12px 20px; flex-wrap:wrap; }
+.forms-actions { justify-content:space-between; }
+.form-facts { color:var(--muted); font-size:.9rem; }
+.form-facts strong { color:var(--orange); }
+.question-image { display:block; max-width:100%; max-height:420px; border-radius:8px; }
+.rating-options,.choice-options { display:flex; flex-wrap:wrap; gap:10px; }
+.choice-options { flex-direction:column; }
+.rating-options label,.choice-options label { background:#091524; border:1px solid var(--line); padding:10px 14px; border-radius:9px; cursor:pointer; }
+.forms-stack input[type=radio],.forms-stack input[type=checkbox] { accent-color:var(--orange); }
+.forms-stack summary { cursor:pointer; }
+.answers-list div { border-top:1px solid var(--line); padding:12px 0; }
+.answers-list dt { color:var(--muted); }
+.answers-list dd { margin:5px 0 0; white-space:pre-wrap; }
+.admin-tabs > a { display:inline-flex; align-items:center; gap:7px; padding:10px 14px; font-weight:700; }
+@media (max-width:980px) {
+  .header-inner { flex-wrap:wrap; row-gap:0; padding-top:8px; }
+  .main-nav { display:flex; order:3; width:100%; overflow-x:auto; gap:20px; }
+  .main-nav a { white-space:nowrap; padding:10px 0; }
+}

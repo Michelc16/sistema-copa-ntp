@@ -7,6 +7,7 @@ const links = [
   ["/classificacao", "Classificação"],
   ["/equipes", "Equipes"],
   ["/regras", "Regras"],
+  ["/formularios", "Inscrições e pesquisas"],
 ];
 
 export function SiteHeader() {
