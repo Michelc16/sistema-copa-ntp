@@ -1,3 +1,4 @@
+import { championPhotoUrl } from "@/lib/champion-photo";
 import Image from "next/image";
 import { KnockoutHero, KnockoutSchedule } from "@/components/knockout-home";
 import { getHomeStage } from "@/lib/home-stage";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const data = await getTournamentView();
   const stage = getHomeStage(data);
+  const championPhoto = stage.champion ? await championPhotoUrl(stage.champion.id).catch(() => null) : null;
   const nextMatches = stage.upcoming.slice(0, 2);
   const completed = stage.visibleMatches.filter((match) => match.status === "finished").length;
 
@@ -22,7 +24,7 @@ export default async function HomePage() {
     <>
       <SiteHeader />
       <main>
-        {stage.knockout ? <KnockoutHero data={data} stage={stage} /> : <section className="hero">
+        {stage.knockout ? <KnockoutHero data={data} stage={stage} championPhoto={championPhoto} /> : <section className="hero">
           <div className="hero-glow hero-glow-one" /><div className="hero-glow hero-glow-two" />
           <div className="container hero-grid">
             <div className="hero-copy">

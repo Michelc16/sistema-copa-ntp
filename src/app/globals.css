@@ -509,3 +509,10 @@ img { max-width: 100%; height: auto; }
   .main-nav { display:flex; order:3; width:100%; overflow-x:auto; gap:20px; }
   .main-nav a { white-space:nowrap; padding:10px 0; }
 }
+
+.champion-photo-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #091321; }
+.champion-photo-frame img { object-fit: contain; }
+.champion-caption { display: grid; justify-items: center; gap: 12px; }
+.champion-caption .eyebrow { color: #ffc45d; }
+.champion-portrait .champion-caption { padding: 22px 25px; justify-items: start; border-top: 1px solid var(--line); }
+.champion-portrait h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.12; overflow-wrap: anywhere; }

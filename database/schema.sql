@@ -118,3 +118,9 @@ CREATE TABLE IF NOT EXISTS copa_responses (
   review text NOT NULL DEFAULT 'pending' CHECK (review IN ('pending','approved','excluded')),
   UNIQUE (form_id, receipt)
 );
+
+CREATE TABLE IF NOT EXISTS champion_photos (
+  team_id TEXT PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE,
+  photo_id UUID NOT NULL UNIQUE,
+  image BYTEA NOT NULL
+);

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, CalendarDays, Check, ChevronRight, Clock3, MapPin, Trophy, UsersRound } from "lucide-react";
 import { MatchCard, getMatchSlotLabels } from "./match-card";
@@ -13,9 +14,9 @@ const copy: Record<string, { headline: string; accent: string; description: stri
 
 type Props = { data: TournamentView; stage: HomeStage };
 
-export function KnockoutHero({ data, stage }: Props) {
+export function KnockoutHero({ data, stage, championPhoto }: Props & { championPhoto: string | null }) {
   const words = stage.finished
-    ? { headline: "Uma campanha.", accent: "Um título.", description: "Cada ponto trouxe a gente até aqui. Celebre a equipe campeã e reveja os resultados de uma Copa feita por quem ama o vôlei." }
+    ? { headline: "Uma campanha.", accent: "Um título.", description: stage.champion ? `Parabéns, ${stage.champion.name}, pela conquista da ${data.tournament.edition} da ${data.tournament.name}!` : "Reveja os resultados das decisões da Copa." }
     : copy[stage.phaseId ?? ""] ?? { headline: "A Copa entrou", accent: "em outra fase.", description: "A fase de grupos acabou. Acompanhe os próximos confrontos e prepare sua torcida para o mata-mata." };
   const match = stage.featured;
   const slots = match ? getMatchSlotLabels(match) : undefined;
@@ -32,7 +33,16 @@ export function KnockoutHero({ data, stage }: Props) {
         <div className="arena-location"><MapPin size={19} /><span><strong>{data.tournament.venue}</strong><small>{data.tournament.city}</small></span></div>
       </div>
       <div className="arena-spotlight">
-        {stage.champion ? <div className="arena-champion"><div className="arena-trophy"><Trophy size={62} strokeWidth={1.3} /></div><span className="eyebrow">O topo é de vocês</span><h2>{stage.champion.name}</h2><span className="arena-champion-label">Campeã da {data.tournament.name}</span><Link href="#confrontos" className="text-link">Veja os resultados <ArrowDown size={17} /></Link></div> : match ? <>
+        {stage.champion ? <div className={championPhoto ? "champion-portrait" : "arena-champion"}>
+          {championPhoto
+            ? <div className="champion-photo-frame"><Image src={championPhoto} alt={`Equipe ${stage.champion.name}, campeã da ${data.tournament.edition}`} fill unoptimized loading="eager" /></div>
+            : <div className="arena-trophy"><Trophy size={62} strokeWidth={1.3} /></div>}
+          <div className="champion-caption">
+            <span className="eyebrow"><Trophy size={16} aria-hidden="true" /> Equipe campeã</span>
+            <h2>{stage.champion.name}</h2>
+            <Link href="#confrontos" className="text-link">Veja os resultados <ArrowDown size={17} /></Link>
+          </div>
+        </div> : match ? <>
           <div className="spotlight-top"><span><span className={`spotlight-dot ${match.status === "live" ? "spotlight-dot-live" : ""}`} />{match.status === "live" ? "A emoção está acontecendo" : match.status === "postponed" ? "Aguarde a nova programação" : "O próximo encontro é na quadra"}</span><small>{statusLabels[match.status]}</small></div>
           <div className="spotlight-round"><Trophy size={16} />{match.roundLabel}</div>
           <div className="spotlight-versus">{teams.map((team, index) => <div className="spotlight-team" key={index}>
