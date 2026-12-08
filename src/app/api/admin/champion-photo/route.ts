@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { authorizeMutation } from "@/lib/http";
+import { hasDatabaseError, saveChampionPhoto } from "@/lib/champion-photo";
 import { db } from "@/lib/db";
 import { getTournamentView } from "@/lib/data";
 import { getHomeStage } from "@/lib/home-stage";
@@ -58,10 +59,12 @@ async function changePhoto(request: Request) {
       );
     }
     const id = crypto.randomUUID();
-    await sql`INSERT INTO champion_photos (team_id, photo_id, image) VALUES (${champion.id}, ${id}, ${image})
-      ON CONFLICT (team_id) DO UPDATE SET photo_id = EXCLUDED.photo_id, image = EXCLUDED.image`;
+    await saveChampionPhoto(champion.id, id, image);
     return NextResponse.json({ url: `/api/champion-photo/${id}` });
   } catch (error) {
+    if (hasDatabaseError(error, "42501")) {
+      return fail("O usuário do banco não tem permissão para configurar ou atualizar a tabela champion_photos. Execute o db:setup com o proprietário do banco e confira as permissões de gravação da aplicação.", 503);
+    }
     console.error(
       "Falha ao atualizar foto da campeã",
       error instanceof Error ? error.message : "erro no banco",

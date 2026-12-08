@@ -67,7 +67,8 @@ Requisitos: Node.js 20.9 ou superior e um banco Neon/PostgreSQL.
 
 ```bash
 npm install
-cp .env.example .env.local
+cp -n .env.example .env.local
+# Preencha DATABASE_URL no .env.local com a conexão real antes de continuar.
 npm run db:setup
 npm run dev
 ```
