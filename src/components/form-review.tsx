@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   displayTime,
+  displayAnswer,
   reviewLabels,
   type CopaForm,
   type Entry,
@@ -32,7 +33,7 @@ export function FormReview({
       String(i + 1),
       displayTime(row.submitted),
       ...(registration ? [reviewLabels[row.review]] : []),
-      ...form.questions.map((q) => row.answers[q.id] ?? ""),
+      ...form.questions.map((q) => displayAnswer(row.answers[q.id])),
     ]);
     const csv = [headers, ...rows]
       .map((row) =>
@@ -90,7 +91,8 @@ export function FormReview({
           <summary>
             <strong>
               #{i + 1} ·{" "}
-              {row.answers[form.questions[0].id]?.slice(0, 80) || "Resposta"}
+              {displayAnswer(row.answers[form.questions[0].id]).slice(0, 80) ||
+                "Resposta"}
             </strong>{" "}
             · {displayTime(row.submitted)}
             {form.kind === "registration" && <> · {reviewLabels[row.review]}</>}
@@ -102,7 +104,7 @@ export function FormReview({
             {form.questions.map((q) => (
               <div key={q.id}>
                 <dt>{q.label}</dt>
-                <dd>{row.answers[q.id] || "Sem resposta"}</dd>
+                <dd>{displayAnswer(row.answers[q.id]) || "Sem resposta"}</dd>
               </div>
             ))}
           </dl>

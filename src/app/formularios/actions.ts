@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { verifyAdmin } from "@/lib/auth";
 import {
   definitionSchema,
+  definitionIssue,
+  type Answers,
   validateAnswers,
   type Definition,
   type Question,
@@ -24,11 +26,7 @@ export async function saveForm(
 ) {
   if (!(await verifyAdmin())) return { error: "Entre novamente no painel." };
   const parsed = definitionSchema.safeParse(input);
-  if (!parsed.success)
-    return {
-      error:
-        "Confira os campos, o período e as alternativas de cada pergunta. As alternativas devem ser diferentes.",
-    };
+  if (!parsed.success) return definitionIssue(parsed.error.issues[0]);
   const f = parsed.data;
   const key = id ?? crypto.randomUUID();
   try {
@@ -68,11 +66,16 @@ export async function submitAnswers(
   id: string,
   revision: number,
   receipt: string,
-  input: Record<string, string>,
+  input: Answers,
 ) {
   if (
     !z.uuid().safeParse(receipt).success ||
-    !z.record(z.string(), z.string().max(2000)).safeParse(input).success
+    !z
+      .record(
+        z.string(),
+        z.union([z.string().max(2000), z.array(z.string().max(200)).max(30)]),
+      )
+      .safeParse(input).success
   )
     return { error: "Respostas inválidas." };
   try {

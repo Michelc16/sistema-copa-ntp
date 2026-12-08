@@ -2,12 +2,18 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { blankForm, cupTemplate } from "@/lib/form-template";
-import { type Definition, type CopaForm, type Question } from "@/lib/forms";
+import {
+  type Definition,
+  type CopaForm,
+  type Question,
+  usesOptions,
+} from "@/lib/forms";
 import { saveForm } from "@/app/formularios/actions";
 
 export function FormEditor({ initial }: { initial?: CopaForm }) {
   const [form, setForm] = useState<Definition>(initial ?? blankForm);
   const [error, setError] = useState("");
+  const [invalidField, setInvalidField] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const locked = Boolean(initial?.total);
@@ -22,6 +28,7 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
   }
   async function save(event: FormEvent) {
     event.preventDefault();
+    setInvalidField("");
     setBusy(true);
     setError("");
     try {
@@ -30,8 +37,12 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
         initial?.revision ?? 0,
         form,
       );
-      if (result.error) setError(result.error);
-      else {
+      if (result.error) {
+        setError(result.error);
+        const field = "field" in result ? result.field : "";
+        setInvalidField(field);
+        document.getElementById(field)?.focus();
+      } else {
         router.push("/admin/formularios");
         router.refresh();
       }
@@ -64,11 +75,16 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
       )}
       <section className="admin-panel forms-stack">
         <h2>Configuração</h2>
+        {invalidField && !invalidField.startsWith("question-") && (
+          <p role="alert">{error}</p>
+        )}
         <label className="form-field">
           Título
           <input
             required
             maxLength={150}
+            id={"title"}
+            aria-invalid={invalidField === "title"}
             value={form.title}
             onChange={(e) => change({ title: e.target.value })}
           />
@@ -77,6 +93,8 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
           Orientações aos atletas
           <textarea
             maxLength={3000}
+            id={"description"}
+            aria-invalid={invalidField === "description"}
             value={form.description}
             onChange={(e) => change({ description: e.target.value })}
           />
@@ -102,6 +120,8 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
               min="1"
               max="100000"
               placeholder="Sem limite"
+              id={"capacity"}
+              aria-invalid={invalidField === "capacity"}
               value={form.capacity ?? ""}
               onChange={(e) =>
                 change({
@@ -115,6 +135,8 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
             <input
               required
               type="datetime-local"
+              id={"opens"}
+              aria-invalid={invalidField === "opens"}
               value={form.opens}
               onChange={(e) => change({ opens: e.target.value })}
             />
@@ -125,6 +147,8 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
               required
               type="datetime-local"
               min={form.opens}
+              id={"closes"}
+              aria-invalid={invalidField === "closes"}
               value={form.closes}
               onChange={(e) => change({ closes: e.target.value })}
             />
@@ -152,11 +176,16 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
           className="admin-panel forms-stack"
         >
           <legend>Pergunta {i + 1}</legend>
+          {invalidField.startsWith(`question-${i}-`) && (
+            <p role="alert">{error}</p>
+          )}
           <label className="form-field">
             Enunciado
             <input
               required
               maxLength={600}
+              id={`question-${i}-label`}
+              aria-invalid={invalidField === `question-${i}-label`}
               value={q.label}
               onChange={(e) => editQuestion(q.id, { label: e.target.value })}
             />
@@ -168,20 +197,27 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
               onChange={(e) =>
                 editQuestion(q.id, {
                   type: e.target.value as Question["type"],
-                  options: e.target.value === "choice" ? ["Sim", "Não"] : [],
+                  options: usesOptions(e.target.value)
+                    ? usesOptions(q.type)
+                      ? q.options
+                      : ["Sim", "Não"]
+                    : [],
                 })
               }
             >
               <option value="text">Texto livre</option>
               <option value="choice">Escolha única</option>
+              <option value="multiple">Múltipla escolha (marcar várias)</option>
               <option value="rating">Nota de 1 a 5</option>
             </select>
           </label>
-          {q.type === "choice" && (
+          {usesOptions(q.type) && (
             <label className="form-field">
               Alternativas (uma por linha)
               <textarea
                 required
+                id={`question-${i}-options`}
+                aria-invalid={invalidField === `question-${i}-options`}
                 value={q.options.join("\n")}
                 onChange={(e) =>
                   editQuestion(q.id, { options: e.target.value.split("\n") })
@@ -193,6 +229,8 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
             Imagem de referência (opcional)
             <input
               placeholder="https://…"
+              id={`question-${i}-image`}
+              aria-invalid={invalidField === `question-${i}-image`}
               value={q.image}
               onChange={(e) => editQuestion(q.id, { image: e.target.value })}
             />

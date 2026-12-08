@@ -13,7 +13,12 @@ export function FormParticipation({ form }: { form: CopaForm }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const answers = Object.fromEntries(
-      form.questions.map((q) => [q.id, String(data.get(q.id) ?? "")]),
+      form.questions.map((q) => [
+        q.id,
+        q.type === "multiple"
+          ? data.getAll(q.id).map(String)
+          : String(data.get(q.id) ?? ""),
+      ]),
     );
     const key = receipt || crypto.randomUUID();
     setReceipt(key);
@@ -67,6 +72,9 @@ export function FormParticipation({ form }: { form: CopaForm }) {
               />
             </a>
           )}
+          {q.type === "multiple" && (
+            <small>Você pode marcar várias alternativas.</small>
+          )}
           {q.type === "text" ? (
             <label className="form-field">
               <textarea
@@ -85,10 +93,10 @@ export function FormParticipation({ form }: { form: CopaForm }) {
               {(q.type === "rating" ? ratings : q.options).map((option) => (
                 <label key={option}>
                   <input
-                    type="radio"
+                    type={q.type === "multiple" ? "checkbox" : "radio"}
                     name={q.id}
                     value={option}
-                    required={q.required}
+                    required={q.type !== "multiple" && q.required}
                   />{" "}
                   {option}
                 </label>
