@@ -96,29 +96,6 @@ CREATE INDEX IF NOT EXISTS idx_players_team ON players(team_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_phases_tournament ON tournament_phases(tournament_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_matches_tournament_date ON matches(tournament_id, scheduled_at);
 
-CREATE TABLE IF NOT EXISTS copa_forms (
-  id uuid PRIMARY KEY,
-  title text NOT NULL,
-  description text NOT NULL,
-  kind text NOT NULL CHECK (kind IN ('registration','survey')),
-  opens_at timestamptz NOT NULL,
-  closes_at timestamptz NOT NULL CHECK (closes_at > opens_at),
-  capacity integer CHECK (capacity > 0),
-  questions jsonb NOT NULL,
-  published boolean NOT NULL DEFAULT false,
-  revision integer NOT NULL DEFAULT 1
-);
-
-CREATE TABLE IF NOT EXISTS copa_responses (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  form_id uuid NOT NULL REFERENCES copa_forms(id),
-  receipt uuid NOT NULL,
-  answers jsonb NOT NULL,
-  submitted_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  review text NOT NULL DEFAULT 'pending' CHECK (review IN ('pending','approved','excluded')),
-  UNIQUE (form_id, receipt)
-);
-
 CREATE TABLE IF NOT EXISTS champion_photos (
   team_id TEXT PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE,
   photo_id UUID NOT NULL UNIQUE,

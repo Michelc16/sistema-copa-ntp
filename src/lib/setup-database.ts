@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { ensureFormTables } from "./form-schema";
 import { db } from "./db";
 import { matchSeeds, phaseSeeds, teamSeeds, tournamentSeed } from "./seed-data";
 
@@ -9,6 +10,7 @@ export async function setupDatabase() {
   await sql.unsafe(schema);
 
   await sql.begin(async (tx) => {
+    await ensureFormTables(tx);
     await tx`
       INSERT INTO tournaments (id, slug, name, edition, subtitle, description, venue, city, start_date, end_date, announcement, rules)
       VALUES (${tournamentSeed.id}, ${tournamentSeed.slug}, ${tournamentSeed.name}, ${tournamentSeed.edition}, ${tournamentSeed.subtitle}, ${tournamentSeed.description}, ${tournamentSeed.venue}, ${tournamentSeed.city}, ${tournamentSeed.startDate}, ${tournamentSeed.endDate}, ${tournamentSeed.announcement}, ${tx.json(tournamentSeed.rules)})

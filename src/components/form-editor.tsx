@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { blankForm, cupTemplate } from "@/lib/form-template";
 import {
@@ -10,8 +10,45 @@ import {
 } from "@/lib/forms";
 import { saveForm } from "@/app/formularios/actions";
 
+const draftKey = "ntp:new-form:v1";
+
+function newDraft() {
+  try {
+    const raw = sessionStorage.getItem(draftKey);
+    if (raw) {
+      const draft = JSON.parse(raw);
+      if (
+        typeof draft.id === "string" &&
+        Array.isArray(draft.form?.questions) &&
+        draft.form.questions.every(
+          (q: Question) => q && Array.isArray(q.options),
+        )
+      )
+        return { id: draft.id as string, form: draft.form as Definition };
+    }
+  } catch {
+    /* Storage can be unavailable in private browsing. */
+  }
+  return { id: crypto.randomUUID(), form: blankForm };
+}
+
 export function FormEditor({ initial }: { initial?: CopaForm }) {
-  const [form, setForm] = useState<Definition>(initial ?? blankForm);
+  const [draft] = useState(() =>
+    initial ? { id: initial.id, form: initial } : newDraft(),
+  );
+  const [form, setForm] = useState<Definition>(draft.form);
+  useEffect(() => {
+    if (initial) return;
+    try {
+      if (form === blankForm) {
+        sessionStorage.removeItem(draftKey);
+        return;
+      }
+      sessionStorage.setItem(draftKey, JSON.stringify({ id: draft.id, form }));
+    } catch {
+      /* Saving to the server still works without browser storage. */
+    }
+  }, [draft.id, form, initial]);
   const [error, setError] = useState("");
   const [invalidField, setInvalidField] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,6 +73,7 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
         initial?.id ?? null,
         initial?.revision ?? 0,
         form,
+        initial ? undefined : draft.id,
       );
       if (result.error) {
         setError(result.error);
@@ -43,6 +81,13 @@ export function FormEditor({ initial }: { initial?: CopaForm }) {
         setInvalidField(field);
         document.getElementById(field)?.focus();
       } else {
+        if (!initial) {
+          try {
+            sessionStorage.removeItem(draftKey);
+          } catch {
+            /* Storage unavailable. */
+          }
+        }
         router.push("/admin/formularios");
         router.refresh();
       }
